@@ -1,9 +1,17 @@
-Package: yourpackagename
-Title: Your Title Here
+Package: bartcommute
+Title: Tools for Planning BART Commutes
 Version: 0.1.0
 Authors@R: 
-    person("Your", "Name", , "you@berkeley.edu", role = c("aut", "cre"))
-Description: Your one-paragraph description here.
+    person("Yao", "Yao", , "yao_yao@berkeley.edu", role = c("aut", "cre"))
+Description: Provides functions to get BART station information and
+    plan trips using the BART API. Results are returned as data frames
+    with departure and arrival times, trip length in minutes, adult
+    Clipper fares, and number of transfers, so users can compare
+    commutes from different stations.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+Imports: 
+    httr2,
+    lubridate
+Config/roxygen2/version: 8.1.1

@@ -1,6 +1,6 @@
 ---
-title: yourpackagename
-author: Your Name Here
+title: bartcommute
+author: Yao Yao
 format: gfm
 output-file: README.md
 knitr:
