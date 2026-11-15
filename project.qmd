@@ -51,22 +51,64 @@ library(dplyr)
 
 ## Overview
 
-[Your answer here.]
+`bartcommute` is an R package that gets commute information from BART.
+`bart_stations()` returns every BART station with its abbreviation, name,
+city, county, latitude, and longitude. `bart_trip()` plans the last trip
+from one station to another that arrives by a given time, and returns the
+departure and arrival times, trip length in minutes, adult Clipper fare,
+and number of transfers. The package also includes `commutes`, a data set
+of the trip from every station to Downtown Berkeley.
+
+Both functions call the BART API (<https://api.bart.gov>): the station
+list endpoint `stn.aspx` and the trip planner endpoint `sched.aspx`. They
+use BART's public key by default, so you don't need your own.
+
+The question: which BART stations could a Berkeley student live near and
+still make a 9:00 am class, and what would the commute cost each week?
+Every trip goes to Downtown Berkeley (`DBRK`) and arrives by 8:45 am on
+Wednesday, November 18, 2026.
 
 ## Installation
 
 ```{r}
 #| eval: false
-# Your code here.
+remotes::install_github("berkeley-stat133-projects/Project5-YaoYao")
 ```
+
 
 ## Usage
 
-[Your answer here.]
+Load the package, then call either function. `bart_stations()` returns one
+row per station, `bart_trip()` returns one trip, and `commutes` stores the
+trip from every station to Downtown Berkeley.
 
 ```{r}
 #| eval: false
-# Your code here.
+head(bart_stations())
+```
+
+```
+  abbr                         name          city       county      lat       lon
+1 12TH 12th St./Oakland City Center       Oakland      alameda 37.80377 -122.2715
+2 16TH             16th St./Mission San Francisco sanfrancisco 37.76506 -122.4197
+3 19TH             19th St./Oakland       Oakland      alameda 37.80835 -122.2686
+4 24TH             24th St./Mission San Francisco sanfrancisco 37.75247 -122.4181
+5 ANTC                      Antioch       Antioch Contra Costa 37.99539 -121.7804
+6 ASHB                        Ashby      Berkeley      alameda 37.85280 -122.2701
+```
+
+```{r}
+#| eval: false
+bart_trip("MLBR")
+```
+
+```
+  orig dest              depart              arrive minutes fare transfers
+1 MLBR DBRK 2026-11-18 07:31:00 2026-11-18 08:31:00      60 6.95         0
+```
+
+```{r}
+head(commutes)
 ```
 
 ## Analysis
@@ -109,9 +151,52 @@ ggplot(commutes, aes(x = minutes, y = weekly_cost, color = factor(transfers))) +
 
 ## Testing
 
-[Your answer here.]
+The tests in `tests/testthat/` check these cases.
+
+**Typical inputs**
+
+- `bart_stations()` returns the six columns `abbr`, `name`, `city`,
+  `county`, `lat`, and `lon`, in order, with `lat` and `lon` as numbers.
+- `bart_trip("MLBR")` returns one row with the seven columns in order,
+  with `minutes` and `fare` as numbers.
+- Rules every trip follows: `fare` and `minutes` are positive, and
+  `minutes` equals the time between `depart` and `arrive`.
+
+**Edge cases**
+
+- `bart_trip("MLBR")` has 0 transfers, and `bart_trip("DUBL")` has 1.
+
+**Error cases**
+
+- `bart_trip()` stops with a clear message if `orig` is not a single
+  string, such as `123` or `c("MLBR", "DUBL")`.
+- `bart_trip("XXXX")`, a station that doesn't exist, errors with BART's
+  HTTP 400 message.
+
+**Bug test**
+
+A classmate reported that `bart_trip("DBRK")` failed with HTTP 400.
+Because `dest` defaults to `"DBRK"`, the origin and destination were the
+same station, and BART's trip planner can't plan that trip. I decided that
+a student who lives at Downtown Berkeley doesn't need to ride BART, so the
+function should return a trip with 0 minutes, a $0 fare, and 0 transfers.
+I wrote a test for that first, watched it fail, and then added a check to
+`bart_trip()` that returns this row without calling the API.
 
 ```{r}
 #| eval: false
-# Your code here.
+devtools::test()
+```
+
+```
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 18 ]
+```
+
+```{r}
+#| eval: false
+devtools::check()
+```
+
+```
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
 ```
