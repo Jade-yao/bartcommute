@@ -44,7 +44,9 @@ on GitHub.
 #| label: setup
 #| include: false
 devtools::load_all()
-# Load the other packages you use here.
+library(ggplot2)
+library(sf)
+library(dplyr)
 ```
 
 ## Overview
@@ -69,10 +71,40 @@ devtools::load_all()
 
 ## Analysis
 
-[Your answer here.]
+The map shows that the shortest commutes cluster around Berkeley, and the
+table lists 25 stations within 30 minutes of Downtown Berkeley. Besides
+Downtown Berkeley itself, I would live near **Ashby**, **North Berkeley**
+(2 minutes each), or **MacArthur** (5 minutes): all three are direct trips
+with no transfers and cost the minimum, $25.50 a week. The scatter plot
+shows cost mostly rising with time, except for the SFO and Oakland Airport
+stations ($126 and $113.50 a week), which BART charges a premium fare.
+
+One limitation: the data only measure the train ride on one Wednesday
+morning, not the walk to the station or from Downtown Berkeley to class.
 
 ```{r}
-# Your code here.
+#| fig-cap: "Map of BART stations colored by commute time to Downtown Berkeley, arriving by 8:45 am."
+
+commutes_sf <- st_as_sf(commutes, coords = c("lon", "lat"), crs = 4326)
+
+ggplot(commutes_sf) +
+  geom_sf(aes(color = minutes)) +
+  labs(color = "Commute (minutes)")
+
+```
+
+```{r}
+#| fig-cap: "Scatter plot of commute time against weekly round-trip cost for each BART station, colored by number of transfers."
+commutes <- commutes |>
+  mutate(weekly_cost = fare * 2 * 5)
+
+ggplot(commutes, aes(x = minutes, y = weekly_cost, color = factor(transfers))) +
+  geom_point() +
+  labs(
+    x = "Commute time (minutes)",
+    y = "Weekly cost (US dollars)",
+    color = "Transfers"
+  )
 ```
 
 ## Testing
