@@ -113,16 +113,8 @@ head(commutes)
 
 ## Analysis
 
-The map shows that the shortest commutes cluster around Berkeley, and the
-table lists 25 stations within 30 minutes of Downtown Berkeley. Besides
-Downtown Berkeley itself, I would live near **Ashby**, **North Berkeley**
-(2 minutes each), or **MacArthur** (5 minutes): all three are direct trips
-with no transfers and cost the minimum, $25.50 a week. The scatter plot
-shows cost mostly rising with time, except for the SFO and Oakland Airport
-stations ($126 and $113.50 a week), which BART charges a premium fare.
-
-One limitation: the data only measure the train ride on one Wednesday
-morning, not the walk to the station or from Downtown Berkeley to class.
+Which BART stations could a Berkeley student live near and still make a
+9:00 am class, and what would the commute cost each week?
 
 ```{r}
 #| fig-cap: "Map of BART stations colored by commute time to Downtown Berkeley, arriving by 8:45 am."
@@ -133,6 +125,15 @@ ggplot(commutes_sf) +
   geom_sf(aes(color = minutes)) +
   labs(color = "Commute (minutes)")
 
+```
+
+Stations within 30 minutes of Downtown Berkeley:
+
+```{r}
+commutes |>
+  filter(minutes <= 30) |>
+  select(name, minutes, fare, transfers) |>
+  arrange(minutes)
 ```
 
 ```{r}
@@ -148,6 +149,18 @@ ggplot(commutes, aes(x = minutes, y = weekly_cost, color = factor(transfers))) +
     color = "Transfers"
   )
 ```
+
+The map shows that the shortest commutes cluster around Berkeley, and the
+table lists 25 stations within 30 minutes of Downtown Berkeley. Besides
+Downtown Berkeley itself, I would live near **Ashby**, **North Berkeley**
+(2 minutes each), or **MacArthur** (5 minutes): all three are direct trips
+with no transfers and cost the minimum, $25.50 a week. The scatter plot
+shows cost mostly rising with time, except for the SFO and Oakland Airport
+stations ($126 and $113.50 a week), because BART adds a premium fare to
+trips to and from its airport stations.
+
+One limitation: the data only measure the train ride on one Wednesday
+morning, not the walk to the station or from Downtown Berkeley to class.
 
 ## Testing
 

@@ -101,17 +101,8 @@ head(commutes)
 
 ## Analysis
 
-The map shows that the shortest commutes cluster around Berkeley, and
-the table lists 25 stations within 30 minutes of Downtown Berkeley.
-Besides Downtown Berkeley itself, I would live near **Ashby**, **North
-Berkeley** (2 minutes each), or **MacArthur** (5 minutes): all three are
-direct trips with no transfers and cost the minimum, \$25.50 a week. The
-scatter plot shows cost mostly rising with time, except for the SFO and
-Oakland Airport stations (\$126 and \$113.50 a week), which BART charges
-a premium fare.
-
-One limitation: the data only measure the train ride on one Wednesday
-morning, not the walk to the station or from Downtown Berkeley to class.
+Which BART stations could a Berkeley student live near and still make a
+9:00 am class, and what would the commute cost each week?
 
 ``` r
 commutes_sf <- st_as_sf(commutes, coords = c("lon", "lat"), crs = 4326)
@@ -123,6 +114,42 @@ ggplot(commutes_sf) +
 
 ![Map of BART stations colored by commute time to Downtown Berkeley,
 arriving by 8:45 am.](man/figures/README-unnamed-chunk-6-1.png)
+
+Stations within 30 minutes of Downtown Berkeley:
+
+``` r
+commutes |>
+  filter(minutes <= 30) |>
+  select(name, minutes, fare, transfers) |>
+  arrange(minutes)
+```
+
+                                    name minutes fare transfers
+    1                  Downtown Berkeley       0 0.00         0
+    2                              Ashby       2 2.55         0
+    3                     North Berkeley       2 2.55         0
+    4                   El Cerrito Plaza       5 2.55         0
+    5                          MacArthur       5 2.55         0
+    6                   19th St./Oakland       9 2.55         0
+    7               El Cerrito del Norte       9 2.55         0
+    8       12th St./Oakland City Center      11 2.55         0
+    9                          Rockridge      12 2.55         1
+    10                          Richmond      13 2.55         0
+    11                      Lake Merritt      14 2.55         0
+    12                      West Oakland      16 2.65         1
+    13                            Orinda      18 3.25         1
+    14                         Fruitvale      19 3.00         0
+    15                          Coliseum      22 3.40         0
+    16                       Embarcadero      23 5.30         1
+    17                         Lafayette      23 4.10         1
+    18                    Montgomery St.      24 5.30         1
+    19                        Powell St.      26 5.30         1
+    20                       San Leandro      26 4.05         0
+    21             Civic Center/UN Plaza      28 5.30         1
+    22                      Walnut Creek      28 4.60         1
+    23                  16th St./Mission      30 5.45         1
+    24                          Bay Fair      30 4.40         0
+    25 Pleasant Hill/Contra Costa Centre      30 4.80         1
 
 ``` r
 commutes <- commutes |>
@@ -139,7 +166,19 @@ ggplot(commutes, aes(x = minutes, y = weekly_cost, color = factor(transfers))) +
 
 ![Scatter plot of commute time against weekly round-trip cost for each
 BART station, colored by number of
-transfers.](man/figures/README-unnamed-chunk-7-1.png)
+transfers.](man/figures/README-unnamed-chunk-8-1.png)
+
+The map shows that the shortest commutes cluster around Berkeley, and
+the table lists 25 stations within 30 minutes of Downtown Berkeley.
+Besides Downtown Berkeley itself, I would live near **Ashby**, **North
+Berkeley** (2 minutes each), or **MacArthur** (5 minutes): all three are
+direct trips with no transfers and cost the minimum, \$25.50 a week. The
+scatter plot shows cost mostly rising with time, except for the SFO and
+Oakland Airport stations (\$126 and \$113.50 a week), because BART adds
+a premium fare to trips to and from its airport stations.
+
+One limitation: the data only measure the train ride on one Wednesday
+morning, not the walk to the station or from Downtown Berkeley to class.
 
 ## Testing
 
