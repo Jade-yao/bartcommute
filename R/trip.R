@@ -19,7 +19,27 @@
 #' @export
 bart_trip <- function(orig, dest = "DBRK", arrive_by = "8:45am",
                       date = "11/18/2026", key = "MW9S-E7SL-26DU-VV8V") {
-    api_url <- "https://api.bart.gov/api/sched.aspx"
+    if (!is.character(orig) || length(orig) != 1) {
+    stop("`orig` must be a single string, such as \"MLBR\".")
+  }
+
+    if (orig == dest) {
+    arrive_time <- lubridate::mdy_hm(
+      paste(date, arrive_by),
+      tz = "America/Los_Angeles"
+    )
+    return(data.frame(
+      orig      = orig,
+      dest      = dest,
+      depart    = arrive_time,
+      arrive    = arrive_time,
+      minutes   = 0,
+      fare      = 0,
+      transfers = 0
+    ))
+  }
+
+  api_url <- "https://api.bart.gov/api/sched.aspx"
     
   res <- httr2::request(api_url) |>
     httr2::req_url_query(
@@ -55,3 +75,5 @@ bart_trip <- function(orig, dest = "DBRK", arrive_by = "8:45am",
     transfers = nrow(trip$leg) - 1
   )
 }
+
+
