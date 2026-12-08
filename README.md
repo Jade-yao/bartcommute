@@ -1,5 +1,5 @@
 # bartcommute
-Yao Yao
+Yao Yao · *STAT 133, UC Berkeley, Fall 2026 — Project 5*
 
 <!--
 About this file
